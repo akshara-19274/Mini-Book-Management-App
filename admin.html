@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Management</title>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 20px;
+    }
+    form {
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      margin: 5px;
+      padding: 5px;
+    }
+    .book-card {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px;
+      display: inline-block;
+      width: 200px;
+      text-align: center;
+    }
+    .book-card img {
+      width: 100px;
+      height: 150px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Book Management Page</h1>
+  <button onclick="window.location.href='index.html'">Back to Home</button>
+
+  <form id="bookForm">
+    <input type="text" id="title" placeholder="Title" required>
+    <input type="text" id="author" placeholder="Author" required>
+    <select id="category">
+      <option value="Fiction">Fiction</option>
+      <option value="Comedy">Comedy</option>
+      <option value="Technical">Technical</option>
+    </select>
+    <button type="submit">Add Book</button>
+  </form>
+
+  <button id="sortAsc">Sort A → Z</button>
+  <button id="sortDesc">Sort Z → A</button>
+
+  <select id="filter">
+    <option value="All">All</option>
+    <option value="Fiction">Fiction</option>
+    <option value="Comedy">Comedy</option>
+    <option value="Technical">Technical</option>
+  </select>
+
+  <div id="books"></div>
+
+  <script>
+    let books = [];
+    const imgUrl = "https://m.media-amazon.com/images/I/71ZB18P3inL._SY522_.jpg";
+
+    const form = document.getElementById("bookForm");
+    const booksDiv = document.getElementById("books");
+    const filterSelect = document.getElementById("filter");
+
+    function showBooks() {
+      booksDiv.innerHTML = "";
+      let selected = filterSelect.value;
+      let filtered = books.filter(b => selected === "All" || b.category === selected);
+
+      filtered.forEach((book, i) => {
+        let card = document.createElement("div");
+        card.className = "book-card";
+        card.innerHTML = `
+          <img src="${book.imageUrl}">
+          <h3>${book.title}</h3>
+          <p>${book.author}</p>
+          <p>${book.category}</p>
+          <button onclick="deleteBook(${i})">Delete</button>
+        `;
+        booksDiv.appendChild(card);
+      });
+    }
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      let title = document.getElementById("title").value;
+      let author = document.getElementById("author").value;
+      let category = document.getElementById("category").value;
+
+      let book = { title, author, category, imageUrl: imgUrl };
+      books.push(book);
+      form.reset();
+      showBooks();
+    });
+
+    document.getElementById("sortAsc").addEventListener("click", function() {
+      books.sort((a, b) => a.title.localeCompare(b.title));
+      showBooks();
+    });
+
+    document.getElementById("sortDesc").addEventListener("click", function() {
+      books.sort((a, b) => b.title.localeCompare(a.title));
+      showBooks();
+    });
+
+    filterSelect.addEventListener("change", showBooks);
+
+    function deleteBook(index) {
+      books.splice(index, 1);
+      showBooks();
+    }
+  </script>
+</body>
+</html>
